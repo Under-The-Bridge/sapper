@@ -1,6 +1,10 @@
 const table_miner = document.getElementById('board');
 
 const boardMode = document.getElementById('board-mode');
+const layerControls = document.getElementById('layer-controls');
+const layerZ = document.getElementById('layer-z');
+const layerW = document.getElementById('layer-w');
+const sliceProgress = document.getElementById('slice-progress');
 const squareOffsets = [
     [-1, -1], [-1, 0], [-1, 1],
     [0, -1],            [0, 1],
@@ -19,6 +23,15 @@ const triangleUpOffsets = [
 ];
 const triangleDownOffsets = triangleUpOffsets.map(([dr, dc]) => [-dr, dc]);
 
+// Сдвиги на одну клетку по каждой оси, включая диагонали между слоями.
+const planeOffsets = [[0, 0], ...squareOffsets];
+const fourDimensionalOffsets = planeOffsets.flatMap(([dz, dw]) =>
+    (dz === 0 && dw === 0 ? squareOffsets : planeOffsets)
+        .map(([dr, dc]) => [dr, dc, dz, dw])
+);
+
+let slices = [];
+let visibleSlice;
 let resultTimeout = null;
 let seconds = 0;
 let timerInterval = null;
@@ -31,47 +44,82 @@ let isFirstClick = true;
 updateDisplay('time-counter', 0);
 
 // ===== Создание поля =====
-function create_table(rows, cols = rows) {
+function createSlice(size, z, w) {
     const body = document.createElement('tbody');
-    table_miner.classList.toggle('hex-board', boardMode.value === 'hex');
-    table_miner.classList.toggle('triangle-board', boardMode.value === 'triangle');
+    body.hidden = true;
 
-    for (let i = 0; i < rows; i++) {
-        const tr = document.createElement("tr");
-        for (let j = 0; j < cols; j++) {
-            const td = document.createElement("td");
+    for (let row = 0; row < size; row++) {
+        const tr = body.insertRow();
+        for (let col = 0; col < size; col++) {
             const btn = document.createElement('button');
-
-            btn.classList.add("minesweeper-cell");
-            btn.dataset.row = i;
-            btn.dataset.col = j;
-
-            td.appendChild(btn);
-            tr.appendChild(td);
+            btn.classList.add('minesweeper-cell');
+            btn.dataset.row = row;
+            btn.dataset.col = col;
+            btn.dataset.z = z;
+            btn.dataset.w = w;
+            tr.insertCell().appendChild(btn);
         }
-        body.appendChild(tr);
     }
-    table_miner.appendChild(body);
+    return body;
 }
 
-function getNeighbors(row, col) {
+function createBoard(size, depth) {
+    table_miner.classList.toggle('hex-board', boardMode.value === 'hex');
+    table_miner.classList.toggle('triangle-board', boardMode.value === 'triangle');
+    table_miner.classList.toggle('four-dimensional-board', boardMode.value === '4d');
+    layerControls.hidden = boardMode.value !== '4d';
+
+    slices = Array.from({ length: depth }, (_, z) =>
+        Array.from({ length: depth }, (_, w) => createSlice(size, z, w))
+    );
+    table_miner.replaceChildren(...slices.flat());
+
+    for (const select of [layerZ, layerW]) {
+        select.replaceChildren(...slices.map((_, i) => new Option(i + 1, i)));
+    }
+    visibleSlice = null;
+    showSlice();
+}
+
+function showSlice() {
+    if (visibleSlice) visibleSlice.hidden = true;
+    visibleSlice = slices[layerZ.value][layerW.value];
+    visibleSlice.hidden = false;
+    updateSliceProgress();
+}
+
+function updateSliceProgress() {
+    if (layerControls.hidden) return;
+
+    const revealed = visibleSlice.querySelectorAll('.is-revealed').length;
+    const total = visibleSlice.querySelectorAll('.minesweeper-cell').length;
+    sliceProgress.textContent = `Открыто в срезе: ${revealed} из ${total}`;
+}
+
+function getNeighbors(cell) {
+    const row = Number(cell.dataset.row);
+    const col = Number(cell.dataset.col);
+    const z = Number(cell.dataset.z);
+    const w = Number(cell.dataset.w);
     let offsets = squareOffsets;
     if (boardMode.value === 'hex') {
         offsets = hexOffsets[row % 2];
     } else if (boardMode.value === 'triangle') {
         offsets = (row + col) % 2 === 0 ? triangleUpOffsets : triangleDownOffsets;
+    } else if (boardMode.value === '4d') {
+        offsets = fourDimensionalOffsets;
     }
 
     return offsets
-        .map(([dr, dc]) => table_miner.tBodies[0].rows[row + dr]?.cells[col + dc]?.firstElementChild)
+        .map(([dr, dc, dz = 0, dw = 0]) =>
+            slices[z + dz]?.[w + dw]?.rows[row + dr]?.cells[col + dc]?.firstElementChild
+        )
         .filter(Boolean);
 }
 
 // ===== Установка мин (безопасный первый клик) =====
 function addMines(minesCount, firstCell) {
-    const row = Number(firstCell.dataset.row);
-    const col = Number(firstCell.dataset.col);
-    const safeCells = new Set([firstCell, ...getNeighbors(row, col)]);
+    const safeCells = new Set([firstCell, ...getNeighbors(firstCell)]);
     const candidates = Array.from(table_miner.querySelectorAll('.minesweeper-cell'))
         .filter(cell => !safeCells.has(cell));
 
@@ -119,6 +167,7 @@ table_miner.addEventListener('click', (e) => {
         gameOver(false);
     } else {
         revealCell(btn);
+        updateSliceProgress();
     }
     checkWin();
 });
@@ -156,27 +205,26 @@ function stopTimer() {
 }
 
 // ===== Открытие клетки =====
-function revealCell(btn) {
-    if (btn.classList.contains('is-revealed')) return;
-    if (btn.classList.contains('is-flag')) return;
-    if (btn.dataset.isMine === 'true') return;
+function revealCell(firstCell) {
+    const pending = [firstCell];
+    while (pending.length > 0) {
+        const btn = pending.pop();
+        if (btn.classList.contains('is-revealed') || btn.classList.contains('is-flag')) continue;
+        if (btn.dataset.isMine === 'true') continue;
 
-    btn.classList.add('is-revealed');
-
-    if (btn.dataset.number) {
-        if (boardMode.value === 'triangle') {
+        btn.classList.add('is-revealed');
+        if (!btn.dataset.number) {
+            pending.push(...getNeighbors(btn));
+        } else if (boardMode.value === 'triangle' || boardMode.value === '4d') {
             btn.textContent = btn.dataset.number;
-            return;
+        } else {
+            const img = document.createElement('img');
+            img.src = `img/num_of_neighbors/open${btn.dataset.number}.png`;
+            img.alt = btn.dataset.number;
+            img.style.width = '80%';
+            btn.appendChild(img);
         }
-        const img = document.createElement('img');
-        img.src = `img/num_of_neighbors/open${btn.dataset.number}.png`;
-        img.alt = btn.dataset.number;
-        img.style.width = '80%';
-        btn.appendChild(img);
-        return;
     }
-
-    getNeighbors(Number(btn.dataset.row), Number(btn.dataset.col)).forEach(revealCell);
 }
 
 // ===== Подсчёт номеров =====
@@ -185,7 +233,7 @@ function calculateNumbers() {
     cells.forEach(cell => {
         if (cell.dataset.isMine === 'true') return;
 
-        const neighbors = getNeighbors(Number(cell.dataset.row), Number(cell.dataset.col));
+        const neighbors = getNeighbors(cell);
         const minesNearby = neighbors.filter(neighbor => neighbor.dataset.isMine === 'true').length;
         if (minesNearby > 0) cell.dataset.number = minesNearby;
     });
@@ -232,11 +280,9 @@ function restartGame() {
     isGameOver = false;
     isFirstClick = true;
     seconds = 0;
-    timerInterval = null;
+    const board = boardMode.value === '4d' ? difficulty.fourDimensional : difficulty.flat;
+    minesCountGlobal = board.mines;
     minesLeft = minesCountGlobal;
-
-    // Очистить поле
-    table_miner.innerHTML = '';
 
     // Сбросить отображение
     updateDisplay('time-counter', 0);
@@ -244,30 +290,19 @@ function restartGame() {
     document.getElementById('face-display').src = 'img/ok.png';
 
     // Пересоздать поле
-    create_table(SizePlace);
+    createBoard(board.size, board.depth ?? 1);
 }
 
 // ===== Старт игры =====
-let SizeValue = prompt("Какое поле хотим? 'м', 'с' или 'б'");
-let MineCounte = 10;
-let SizePlace = 10;
+const small = { flat: { size: 10, mines: 10 }, fourDimensional: { size: 4, depth: 4, mines: 18 } };
+const medium = { flat: { size: 15, mines: 40 }, fourDimensional: { size: 5, depth: 5, mines: 45 } };
+const large = { flat: { size: 20, mines: 80 }, fourDimensional: { size: 6, depth: 6, mines: 100 } };
+const sizeChoice = prompt("Какое поле хотим? 'м', 'с' или 'б'");
+const difficulty = sizeChoice === 'м' ? small : sizeChoice === 'с' ? medium : large;
 
-if (SizeValue === 'м') {
-    MineCounte = 10;
-    SizePlace = 10;
-} else if (SizeValue === 'с') {
-    MineCounte = 40;
-    SizePlace = 15;
-} else {
-    MineCounte = 80;
-    SizePlace = 20;
-}
-
-minesCountGlobal = MineCounte;
-minesLeft = MineCounte;
-updateDisplay('mine-counter', minesLeft);
-
-create_table(SizePlace);
+restartGame();
+layerZ.addEventListener('change', showSlice);
+layerW.addEventListener('change', showSlice);
 boardMode.addEventListener('change', restartGame);
 document.getElementById('face-display').addEventListener('click', restartGame);
 document.addEventListener('DOMContentLoaded', () => {

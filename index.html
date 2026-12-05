@@ -25,13 +25,22 @@
             </div>
         </div>
         <label class="board-mode">
-            Форма плиток
+            Режим поля
             <select id="board-mode">
                 <option value="square">Квадраты</option>
                 <option value="hex">Гексагоны</option>
                 <option value="triangle">Треугольники</option>
+                <option value="4d">4D</option>
             </select>
         </label>
+        <section id="layer-controls" class="layer-controls" aria-label="Срез четырёхмерного поля" hidden>
+            <div class="board-mode">
+                <label>Слой Z <select id="layer-z"></select></label>
+                <label>Слой W <select id="layer-w"></select></label>
+            </div>
+            <p>Числа учитывают соседей по X, Y, Z и W.</p>
+            <p id="slice-progress" aria-live="polite"></p>
+        </section>
         <section class="board-viewport" aria-label="Игровое поле">
             <table id="board"></table>
         </section>

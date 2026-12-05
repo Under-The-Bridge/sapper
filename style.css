@@ -422,3 +422,28 @@ td {
 .triangle-board .is-mine {
     background-size: 34% !important;
 }
+
+.layer-controls {
+    text-align: center;
+    font-size: 0.875rem;
+}
+
+.layer-controls p {
+    margin-top: 4px;
+}
+
+.four-dimensional-board {
+    --cell-size: clamp(30px, 8vw, 44px);
+}
+
+.four-dimensional-board .is-revealed {
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+    .container:has(.four-dimensional-board) {
+        flex-wrap: wrap;
+    }
+}
