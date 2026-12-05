@@ -1,14 +1,22 @@
 const table_miner = document.querySelector("table");
-updateDisplay('time-counter', 0);
+
 let seconds = 0;
 let timerInterval = null;
+let minesCountGlobal = 10;
+let minesLeft = 10;
+let isGameOver = false;
+let isFirstClick = true;
 
-function create_table(rowsCount) {
+// ===== Инициализация =====
+updateDisplay('time-counter', 0);
+
+// ===== Создание поля =====
+function create_table(rows, cols = rows) {
     const fragment = document.createDocumentFragment();
 
-    for (let i = 0; i < rowsCount; i++) {
+    for (let i = 0; i < rows; i++) {
         const tr = document.createElement("tr");
-        for (let j = 0; j < rowsCount; j++) {
+        for (let j = 0; j < cols; j++) {
             const td = document.createElement("td");
             const btn = document.createElement('button');
 
@@ -24,72 +32,85 @@ function create_table(rowsCount) {
     table_miner.appendChild(fragment);
 }
 
-function addMines(minesCount) {
+// ===== Установка мин (безопасный первый клик) =====
+function addMines(minesCount, safeRow = null, safeCol = null) {
     const allCells = Array.from(document.querySelectorAll('.minesweeper-cell'));
-    const shuffled = allCells.sort(() => 0.5 - Math.random());
-    const selectedMines = shuffled.slice(0, minesCount);
 
-    selectedMines.forEach(cell => {
+    // Исключаем безопасную клетку и её соседей (чтобы первый клик открывал область)
+    const safeCells = new Set();
+    if (safeRow !== null && safeCol !== null) {
+        for (let i = -1; i <= 1; i++) {
+            for (let j = -1; j <= 1; j++) {
+                safeCells.add(`${safeRow + i},${safeCol + j}`);
+            }
+        }
+    }
+
+    const candidates = allCells.filter(cell => {
+        const key = `${cell.dataset.row},${cell.dataset.col}`;
+        return !safeCells.has(key);
+    });
+
+    // Фишер-Йетс вместо sort(() => 0.5 - Math.random())
+    for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+
+    candidates.slice(0, minesCount).forEach(cell => {
         cell.dataset.isMine = "true";
     });
 }
 
-
-let minesCountGlobal = 10; 
-let minesLeft = minesCountGlobal; 
-
-
-updateDisplay('mine-counter', minesLeft);
-
+// ===== Флаги =====
 function toggleFlag(btn) {
+    if (isGameOver) return;
     if (btn.classList.contains('is-revealed')) return;
 
     if (!btn.classList.contains('is-flag')) {
-
         btn.classList.add('is-flag');
         minesLeft--;
     } else {
-
         btn.classList.remove('is-flag');
         minesLeft++;
     }
-    
-
     updateDisplay('mine-counter', minesLeft);
 }
 
-
+// ===== Обработка кликов =====
 table_miner.addEventListener('mousedown', (e) => {
+    if (isGameOver) return;
     const btn = e.target;
-
     if (!btn.classList.contains('minesweeper-cell')) return;
 
-
     if (e.button === 0) {
+        // Первый клик — расставляем мины с учётом безопасной зоны
+        if (isFirstClick) {
+            const row = parseInt(btn.dataset.row);
+            const col = parseInt(btn.dataset.col);
+            addMines(minesCountGlobal, row, col);
+            calculateNumbers();
+            isFirstClick = false;
+        }
+
         startTimer();
+
         if (btn.dataset.isMine === "true") {
-            stopTimer();
-            btn.classList.add('is-mine');
-             document.getElementById('face-display').src = 'img/dead.png';
-            setTimeout(() => { alert('Бро тебе надо тренироваться'); location.reload(); }, 100);
+            gameOver(false);
         } else {
             revealCell(parseInt(btn.dataset.row), parseInt(btn.dataset.col));
         }
+        checkWin();
     }
 
     if (e.button === 2) {
         toggleFlag(btn);
     }
-
-     checkWin(); 
-
 });
 
-table_miner.addEventListener('contextmenu', (e) => {
-    e.preventDefault();
-});
+table_miner.addEventListener('contextmenu', (e) => e.preventDefault());
 
-
+// ===== Отображение цифр =====
 function updateDisplay(containerId, value) {
     const container = document.getElementById(containerId);
     if (!container) return;
@@ -97,12 +118,11 @@ function updateDisplay(containerId, value) {
     const stringValue = Math.min(Math.max(value, 0), 999).toString().padStart(3, '0');
 
     for (let i = 0; i < 3; i++) {
-        const digit = stringValue[i];
-        images[i].src = `img/digits/digit${digit}.png`;
+        images[i].src = `img/digits/digit${stringValue[i]}.png`;
     }
 }
 
-
+// ===== Таймер =====
 function startTimer() {
     if (timerInterval) return;
     timerInterval = setInterval(() => {
@@ -116,36 +136,35 @@ function stopTimer() {
     timerInterval = null;
 }
 
+// ===== Открытие клетки =====
 function revealCell(row, col) {
     const btn = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
-
-    if (!btn || btn.classList.contains('is-revealed') || btn.classList.contains('is-flag')) return;
+    if (!btn) return;
+    if (btn.classList.contains('is-revealed')) return;
+    if (btn.classList.contains('is-flag')) return;
+    if (btn.dataset.isMine === "true") return; // не открываем мины рекурсией
 
     btn.classList.add('is-revealed');
-    btn.disabled = true;
 
     if (btn.dataset.number) {
-        const num = btn.dataset.number;
-
         const img = document.createElement('img');
-        img.src = `img/num_of_neighbors/open${num}.png`;
+        img.src = `img/num_of_neighbors/open${btn.dataset.number}.png`;
         img.style.width = '80%';
         btn.appendChild(img);
         return;
     }
 
-
-    if (!btn.dataset.isMine) {
-        for (let i = -1; i <= 1; i++) {
-            for (let j = -1; j <= 1; j++) {
-                if (i === 0 && j === 0) continue;
-                revealCell(row + i, col + j);
-            }
+    // Клетка без номера — открываем соседей
+    for (let i = -1; i <= 1; i++) {
+        for (let j = -1; j <= 1; j++) {
+            if (i === 0 && j === 0) continue;
+            revealCell(row + i, col + j);
         }
     }
 }
 
-function calculateNumbers(rowsCount) {
+// ===== Подсчёт номеров =====
+function calculateNumbers() {
     const cells = document.querySelectorAll('.minesweeper-cell');
     cells.forEach(cell => {
         if (cell.dataset.isMine === "true") return;
@@ -156,12 +175,11 @@ function calculateNumbers(rowsCount) {
 
         for (let i = -1; i <= 1; i++) {
             for (let j = -1; j <= 1; j++) {
+                if (i === 0 && j === 0) continue;
                 const neighbor = document.querySelector(
                     `[data-row="${row + i}"][data-col="${col + j}"]`
                 );
-                if (neighbor && neighbor.dataset.isMine === "true") {
-                    minesNearby++;
-                }
+                if (neighbor && neighbor.dataset.isMine === "true") minesNearby++;
             }
         }
 
@@ -171,27 +189,66 @@ function calculateNumbers(rowsCount) {
     });
 }
 
+// ===== Победа =====
 function checkWin() {
+    if (isGameOver) return;
     const allCells = document.querySelectorAll('.minesweeper-cell');
-    const revealedCells = document.querySelectorAll('.is-revealed');
+    const revealedCells = document.querySelectorAll('.minesweeper-cell.is-revealed');
 
     if (allCells.length - revealedCells.length === minesCountGlobal) {
-        stopTimer();
-
-        const face = document.getElementById('face-display');
-        if (face) face.src = 'img/win.png'; 
-
-
-        allCells.forEach(cell => cell.disabled = true);
-        
-        setTimeout(() => {
-            alert('Красава');
-        }, 100);
+        gameOver(true);
     }
 }
+
+// ===== Конец игры =====
+function gameOver(win) {
+    isGameOver = true;
+    stopTimer();
+
+    const face = document.getElementById('face-display');
+    if (face) face.src = win ? 'img/win.png' : 'img/dead.png';
+
+    // Показать все мины
+    document.querySelectorAll('.minesweeper-cell').forEach(cell => {
+        if (cell.dataset.isMine === "true" && !cell.classList.contains('is-flag')) {
+            cell.classList.add('is-mine');
+        }
+    });
+
+    setTimeout(() => {
+        if (win) alert('Красава!');
+        else alert('Бро, тебе надо тренироваться');
+    }, 100);
+}
+
+// ===== Рестарт без перезагрузки =====
+function restartGame() {
+    // Остановить таймер
+    stopTimer();
+
+    // Сбросить состояние
+    isGameOver = false;
+    isFirstClick = true;
+    seconds = 0;
+    timerInterval = null;
+    minesLeft = minesCountGlobal;
+
+    // Очистить поле
+    table_miner.innerHTML = '';
+
+    // Сбросить отображение
+    updateDisplay('time-counter', 0);
+    updateDisplay('mine-counter', minesLeft);
+    document.getElementById('face-display').src = 'img/ok.png';
+
+    // Пересоздать поле
+    create_table(SizePlace);
+}
+
+// ===== Старт игры =====
 let SizeValue = prompt("Какое поле хотим? 'м', 'с' или 'б'");
-let MineCounte = 0; 
-let SizePlace = 0;
+let MineCounte = 10;
+let SizePlace = 10;
 
 if (SizeValue === 'м') {
     MineCounte = 10;
@@ -204,11 +261,9 @@ if (SizeValue === 'м') {
     SizePlace = 20;
 }
 
-
 minesCountGlobal = MineCounte;
 minesLeft = MineCounte;
 updateDisplay('mine-counter', minesLeft);
 
 create_table(SizePlace);
-addMines(MineCounte);
-calculateNumbers(SizePlace);
+// Мины и числа ставим при первом клике — см. обработчик mousedown
