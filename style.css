@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /* ===== Переменные тем ===== */
 :root {
     /* Тёмная тема (по умолчанию) */
@@ -292,228 +291,80 @@ td {
     }
 }
 
-=======
-/* ===== Переменные тем ===== */
-:root {
-    /* Тёмная тема (по умолчанию) */
-    --bg: #1a1a1a;
-    --panel-bg: #2a2a2a;
-    --cell-bg: #3a3a3a;
-    --cell-hover: #4a4a4a;
-    --cell-revealed: #262626;
-    --cell-size: 35px;
-    --light-edge: #5a5a5a;
-    --dark-edge: #0d0d0d;
-    --text: #e0e0e0;
-    --filter-invert: 0.85; /* для затемнения картинок цифр */
+.board-mode {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 
-body.light-theme {
-    --bg: #e8e8e8;
-    --panel-bg: #c0c0c0;
-    --cell-bg: #c0c0c0;
-    --cell-hover: #d0d0d0;
-    --cell-revealed: #bdbdbd;
-    --light-edge: #ffffff;
-    --dark-edge: #808080;
-    --text: #222;
-    --filter-invert: 0; /* картинки как есть */
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    background: var(--bg);
+.board-mode select {
+    font: inherit;
     color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    min-height: 100dvh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s, color 0.2s;
-}
-
-/* ===== Контейнер ===== */
-.container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 10px;
-    width: 100%;
-    min-height: 100dvh;
-}
-
-/* ===== Верхняя панель (счётчики + лицо) ===== */
-.container > div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    background-color: var(--panel-bg);
-    box-shadow:
-        inset -3px -3px var(--dark-edge),
-        inset 3px 3px var(--light-edge);
-    padding: 8px 12px;
-    min-height: 54px;
-    max-width: 100%;
-    transition: background 0.2s;
-}
-
-.container > div > img {
-    width: 32px;
-    height: 32px;
-    cursor: pointer;
-    image-rendering: pixelated; /* чтобы пиксель-арт не мылился */
-    transition: transform 0.1s;
-}
-
-.container > div > img:active {
-    transform: scale(0.9);
-}
-
-/* Счётчики (таймер и мины) */
-.timer {
-    display: flex;
-    align-items: center;
-    gap: 1px;
-    /* в тёмной теме инвертируем красные цифры → белые/серые */
-    filter: invert(var(--filter-invert));
-    transition: filter 0.2s;
-}
-
-.timer img {
-    width: 22px;
-    height: auto;
-    image-rendering: pixelated;
-}
-
-/* ===== Таблица ===== */
-table {
-    border-collapse: collapse;
-    line-height: 0;
-    background: var(--cell-revealed);
-    box-shadow:
-        inset 2px 2px var(--dark-edge),
-        inset -2px -2px var(--light-edge);
-    max-width: 100%;
-    touch-action: manipulation;
-    transition: background 0.2s;
-}
-
-td {
-    width: var(--cell-size);
-    height: var(--cell-size);
-    padding: 0;
-}
-
-.minesweeper-cell {
-    width: 100%;
-    height: 100%;
-    border: none;
-    cursor: pointer;
-    display: block;
-    background-color: var(--cell-bg);
-    font-size: 18px;
-    box-shadow:
-        inset -2px -2px var(--dark-edge),
-        inset 2px 2px var(--light-edge);
-    transition: background-color 0.1s;
-    -webkit-tap-highlight-color: transparent;
-    image-rendering: pixelated;
-}
-
-.minesweeper-cell:hover:not(.is-revealed) {
-    background-color: var(--cell-hover);
-}
-
-.minesweeper-cell:active,
-.minesweeper-cell.is-revealed {
-    box-shadow:
-        inset 2px 2px var(--dark-edge),
-        inset -2px -2px var(--light-edge);
-    background-color: var(--cell-revealed);
-    cursor: default;
-}
-
-.is-mine {
-    background-image: url('img/mine.png') !important;
-    background-color: #c0392b !important;
-    background-size: 50% !important;
-    background-repeat: no-repeat;
-    background-position: center;
-}
-
-.is-flag {
-    background-image: url('img/flag.png');
-    background-size: 70% !important;
-    background-repeat: no-repeat;
-    background-position: center;
-}
-
-/* ===== Кнопка темы ===== */
-.theme-toggle {
-    position: fixed;
-    top: 12px;
-    right: 12px;
-    z-index: 100;
-    width: 44px;
-    height: 44px;
-    border: none;
-    border-radius: 50%;
     background: var(--panel-bg);
-    color: var(--text);
-    font-size: 20px;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    border: 1px solid var(--light-edge);
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+.board-viewport {
+    max-width: 100%;
+    min-width: 0;
+    overflow: auto;
+}
+
+#board {
+    max-width: none;
+}
+
+#board td {
+    min-width: var(--cell-size);
+}
+
+.hex-board {
+    /* Для правильного шестиугольника высота равна ширине × 2/√3. */
+    --hex-height: calc(var(--cell-size) * 1.1547);
+    display: block;
+    width: max-content;
+    background: none;
+    box-shadow: none;
+}
+
+.hex-board tbody {
+    display: block;
+    padding-right: calc(var(--cell-size) / 2);
+}
+
+.hex-board tr {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.15s, background 0.2s;
 }
 
-.theme-toggle:hover { transform: scale(1.1); }
-.theme-toggle:active { transform: scale(0.95); }
-
-/* ===== Адаптив ===== */
-
-@media (max-width: 900px) {
-    :root { --cell-size: 30px; }
-    .minesweeper-cell { font-size: 16px; }
+.hex-board tr:nth-child(even) {
+    transform: translateX(calc(var(--cell-size) / 2));
 }
 
-@media (max-width: 600px) {
-    :root { --cell-size: 26px; }
-    .container { gap: 8px; padding: 8px; }
-    .container > div { padding: 6px 10px; min-height: 48px; gap: 8px; }
-    .container > div > img { width: 28px; height: 28px; }
-    .timer img { width: 18px; }
-    .minesweeper-cell { font-size: 14px; }
-    .theme-toggle { width: 40px; height: 40px; font-size: 18px; top: 8px; right: 8px; }
+.hex-board tr + tr {
+    margin-top: calc(var(--hex-height) * -0.25);
 }
 
-@media (max-width: 420px) {
-    :root { --cell-size: 22px; }
-    .minesweeper-cell { font-size: 12px; }
-    .container > div > img { width: 26px; height: 26px; }
-    .timer img { width: 16px; }
+.hex-board td {
+    display: block;
+    height: var(--hex-height);
+    pointer-events: none;
 }
 
-@media (max-width: 360px) {
-    :root { --cell-size: 19px; }
-    .timer img { width: 14px; }
+.hex-board .minesweeper-cell {
+    pointer-events: auto;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 }
 
-/* Ландшафт на телефоне */
+.hex-board .minesweeper-cell:focus-visible {
+    outline-offset: -5px;
+}
+
 @media (max-height: 500px) and (orientation: landscape) {
-    :root { --cell-size: 22px; }
-    .container { flex-direction: row; gap: 16px; }
-    .container > div { flex-direction: column; min-height: auto; }
-    .minesweeper-cell { font-size: 12px; }
+    .board-mode {
+        flex-direction: column;
+    }
 }
->>>>>>> a9df8bc5b1abbd3ffdb6c500c68d03cd533c080e

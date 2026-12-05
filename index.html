@@ -1,11 +1,10 @@
-<<<<<<< HEAD
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Сапёр</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -25,46 +24,17 @@
                 <img src="img/digits/digit9.png" alt="">
             </div>
         </div>
-        <table></table>
-
-
+        <label class="board-mode">
+            Форма плиток
+            <select id="board-mode">
+                <option value="square">Квадраты</option>
+                <option value="hex">Гексагоны</option>
+            </select>
+        </label>
+        <section class="board-viewport" aria-label="Игровое поле">
+            <table id="board"></table>
+        </section>
     </div>
     <script src="script.js"></script>
 </body>
-
-=======
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-    <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">?</button>
-    <div class="container">
-        <div>
-            <div class="timer" id="mine-counter">
-                <img src="img/digits/digit0.png" alt="">
-                <img src="img/digits/digit1.png" alt="">
-                <img src="img/digits/digit0.png" alt="">
-            </div>
-            <img id="face-display" src="img/ok.png" alt="">
-            <div class="timer" id="time-counter">
-                <img src="img/digits/digit9.png" alt="">
-                <img src="img/digits/digit9.png" alt="">
-                <img src="img/digits/digit9.png" alt="">
-            </div>
-        </div>
-        <table></table>
-
-
-    </div>
-    <script src="script.js"></script>
-</body>
-
->>>>>>> a9df8bc5b1abbd3ffdb6c500c68d03cd533c080e
 </html>
