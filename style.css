@@ -322,21 +322,30 @@ td {
     min-width: var(--cell-size);
 }
 
-.hex-board {
-    /* Для правильного шестиугольника высота равна ширине × 2/√3. */
-    --hex-height: calc(var(--cell-size) * 1.1547);
+.hex-board,
+.triangle-board {
     display: block;
     width: max-content;
     background: none;
     box-shadow: none;
 }
 
-.hex-board tbody {
+.hex-board {
+    /* Для правильного шестиугольника высота равна ширине × 2/√3. */
+    --hex-height: calc(var(--cell-size) * 1.1547);
+}
+
+.hex-board tbody,
+.triangle-board tbody {
     display: block;
+}
+
+.hex-board tbody {
     padding-right: calc(var(--cell-size) / 2);
 }
 
-.hex-board tr {
+.hex-board tr,
+.triangle-board tr {
     display: flex;
 }
 
@@ -348,10 +357,14 @@ td {
     margin-top: calc(var(--hex-height) * -0.25);
 }
 
-.hex-board td {
+.hex-board td,
+.triangle-board td {
     display: block;
-    height: var(--hex-height);
     pointer-events: none;
+}
+
+.hex-board td {
+    height: var(--hex-height);
 }
 
 .hex-board .minesweeper-cell {
@@ -359,7 +372,8 @@ td {
     clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 }
 
-.hex-board .minesweeper-cell:focus-visible {
+.hex-board .minesweeper-cell:focus-visible,
+.triangle-board .minesweeper-cell:focus-visible {
     outline-offset: -5px;
 }
 
@@ -367,4 +381,44 @@ td {
     .board-mode {
         flex-direction: column;
     }
+}
+
+.triangle-board {
+    --triangle-height: calc(var(--cell-size) * 1.73205);
+}
+
+.triangle-board td {
+    flex: none;
+    width: calc(var(--cell-size) * 2);
+    height: var(--triangle-height);
+}
+
+.triangle-board td + td {
+    margin-inline-start: calc(-1 * var(--cell-size));
+}
+
+.triangle-board .minesweeper-cell {
+    pointer-events: auto;
+    color: var(--text);
+    font-weight: 700;
+    transform: scale(0.96);
+}
+
+.triangle-board tr:nth-child(odd) td:nth-child(odd) > button,
+.triangle-board tr:nth-child(even) td:nth-child(even) > button {
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    padding: calc(var(--triangle-height) / 3) 0 0;
+    background-position: center 76%;
+}
+
+.triangle-board tr:nth-child(odd) td:nth-child(even) > button,
+.triangle-board tr:nth-child(even) td:nth-child(odd) > button {
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    padding: 0 0 calc(var(--triangle-height) / 3);
+    background-position: center 24%;
+}
+
+.triangle-board .is-flag,
+.triangle-board .is-mine {
+    background-size: 34% !important;
 }

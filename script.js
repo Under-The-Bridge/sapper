@@ -11,6 +11,14 @@ const hexOffsets = [
     [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]],
 ];
 
+// Треугольники считаются соседями, если у них есть общая вершина.
+const triangleUpOffsets = [
+    [-1, -1], [-1, 0], [-1, 1],
+    [0, -2], [0, -1], [0, 1], [0, 2],
+    [1, -2], [1, -1], [1, 0], [1, 1], [1, 2],
+];
+const triangleDownOffsets = triangleUpOffsets.map(([dr, dc]) => [-dr, dc]);
+
 let resultTimeout = null;
 let seconds = 0;
 let timerInterval = null;
@@ -26,6 +34,7 @@ updateDisplay('time-counter', 0);
 function create_table(rows, cols = rows) {
     const body = document.createElement('tbody');
     table_miner.classList.toggle('hex-board', boardMode.value === 'hex');
+    table_miner.classList.toggle('triangle-board', boardMode.value === 'triangle');
 
     for (let i = 0; i < rows; i++) {
         const tr = document.createElement("tr");
@@ -46,7 +55,13 @@ function create_table(rows, cols = rows) {
 }
 
 function getNeighbors(row, col) {
-    const offsets = boardMode.value === 'hex' ? hexOffsets[row % 2] : squareOffsets;
+    let offsets = squareOffsets;
+    if (boardMode.value === 'hex') {
+        offsets = hexOffsets[row % 2];
+    } else if (boardMode.value === 'triangle') {
+        offsets = (row + col) % 2 === 0 ? triangleUpOffsets : triangleDownOffsets;
+    }
+
     return offsets
         .map(([dr, dc]) => table_miner.tBodies[0].rows[row + dr]?.cells[col + dc]?.firstElementChild)
         .filter(Boolean);
@@ -149,6 +164,10 @@ function revealCell(btn) {
     btn.classList.add('is-revealed');
 
     if (btn.dataset.number) {
+        if (boardMode.value === 'triangle') {
+            btn.textContent = btn.dataset.number;
+            return;
+        }
         const img = document.createElement('img');
         img.src = `img/num_of_neighbors/open${btn.dataset.number}.png`;
         img.alt = btn.dataset.number;
