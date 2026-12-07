@@ -4,6 +4,8 @@ const boardMode = document.getElementById('board-mode');
 const layerControls = document.getElementById('layer-controls');
 const layerZ = document.getElementById('layer-z');
 const layerW = document.getElementById('layer-w');
+const layerWControl = document.getElementById('layer-w-control');
+const layerHelp = document.getElementById('layer-help');
 const sliceProgress = document.getElementById('slice-progress');
 const squareOffsets = [
     [-1, -1], [-1, 0], [-1, 1],
@@ -16,6 +18,12 @@ const octagonOffsets = [
     [-1, -1], [-1, 0], [1, -1], [1, 0],
 ];
 const insetSquareOffsets = [[-1, 0], [-1, 1], [1, 0], [1, 1]];
+
+// Шесть боковых граней призмы и две грани между слоями.
+const hexPrismOffsets = [
+    [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]],
+    [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]],
+].map(offsets => [...offsets, [0, 0, -1], [0, 0, 1]]);
 
 // Треугольники считаются соседями, если у них есть общая вершина.
 const triangleUpOffsets = [
@@ -76,20 +84,26 @@ function createSlice(size, z, w) {
     return body;
 }
 
-function createBoard(size, depth) {
+function createBoard({ size, depth = 1, fourthAxis = 1 }) {
+    const hex3d = boardMode.value === 'hex3d';
+    const fourDimensional = boardMode.value === '4d';
     table_miner.classList.toggle('octagon-board', boardMode.value === 'octagon');
+    table_miner.classList.toggle('hex-board', hex3d);
     table_miner.classList.toggle('triangle-board', boardMode.value === 'triangle');
-    table_miner.classList.toggle('four-dimensional-board', boardMode.value === '4d');
-    layerControls.hidden = boardMode.value !== '4d';
+    table_miner.classList.toggle('four-dimensional-board', fourDimensional);
+    layerControls.hidden = !hex3d && !fourDimensional;
+    layerWControl.hidden = !fourDimensional;
+    layerHelp.textContent = hex3d
+        ? 'Числа учитывают шесть соседей в слое и клетки прямо над и под ним.'
+        : 'Числа учитывают соседей по X, Y, Z и W.';
 
     slices = Array.from({ length: depth }, (_, z) =>
-        Array.from({ length: depth }, (_, w) => createSlice(size, z, w))
+        Array.from({ length: fourthAxis }, (_, w) => createSlice(size, z, w))
     );
     table_miner.replaceChildren(...slices.flat());
 
-    for (const select of [layerZ, layerW]) {
-        select.replaceChildren(...slices.map((_, i) => new Option(i + 1, i)));
-    }
+    layerZ.replaceChildren(...slices.map((_, i) => new Option(i + 1, i)));
+    layerW.replaceChildren(...slices[0].map((_, i) => new Option(i + 1, i)));
     visibleSlice = null;
     showSlice();
 }
@@ -117,6 +131,8 @@ function getNeighbors(cell) {
     let offsets = squareOffsets;
     if (boardMode.value === 'octagon') {
         offsets = row % 2 === 0 ? octagonOffsets : insetSquareOffsets;
+    } else if (boardMode.value === 'hex3d') {
+        offsets = hexPrismOffsets[row % 2];
     } else if (boardMode.value === 'triangle') {
         offsets = (row + col) % 2 === 0 ? triangleUpOffsets : triangleDownOffsets;
     } else if (boardMode.value === '4d') {
@@ -228,7 +244,7 @@ function revealCell(firstCell) {
         btn.classList.add('is-revealed');
         if (!btn.dataset.number) {
             pending.push(...getNeighbors(btn));
-        } else if (['triangle', 'octagon', '4d'].includes(boardMode.value)) {
+        } else if (['triangle', 'octagon', 'hex3d', '4d'].includes(boardMode.value)) {
             btn.textContent = btn.dataset.number;
         } else {
             const img = document.createElement('img');
@@ -293,7 +309,7 @@ function restartGame() {
     isGameOver = false;
     isFirstClick = true;
     seconds = 0;
-    const board = boardMode.value === '4d' ? difficulty.fourDimensional : difficulty.flat;
+    const board = difficulty[boardMode.value] ?? difficulty.flat;
     minesCountGlobal = board.mines;
     minesLeft = minesCountGlobal;
 
@@ -303,13 +319,25 @@ function restartGame() {
     document.getElementById('face-display').src = 'img/ok.png';
 
     // Пересоздать поле
-    createBoard(board.size, board.depth ?? 1);
+    createBoard(board);
 }
 
 // ===== Старт игры =====
-const small = { flat: { size: 10, mines: 10 }, fourDimensional: { size: 4, depth: 4, mines: 18 } };
-const medium = { flat: { size: 15, mines: 40 }, fourDimensional: { size: 5, depth: 5, mines: 45 } };
-const large = { flat: { size: 20, mines: 80 }, fourDimensional: { size: 6, depth: 6, mines: 100 } };
+const small = {
+    flat: { size: 10, mines: 10 },
+    hex3d: { size: 8, depth: 4, mines: 32 },
+    '4d': { size: 4, depth: 4, fourthAxis: 4, mines: 18 },
+};
+const medium = {
+    flat: { size: 15, mines: 40 },
+    hex3d: { size: 10, depth: 6, mines: 90 },
+    '4d': { size: 5, depth: 5, fourthAxis: 5, mines: 45 },
+};
+const large = {
+    flat: { size: 20, mines: 80 },
+    hex3d: { size: 12, depth: 8, mines: 200 },
+    '4d': { size: 6, depth: 6, fourthAxis: 6, mines: 100 },
+};
 const sizeChoice = prompt("Какое поле хотим? 'м', 'с' или 'б'");
 const difficulty = sizeChoice === 'м' ? small : sizeChoice === 'с' ? medium : large;
 

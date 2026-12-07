@@ -406,6 +406,47 @@ td {
     background-size: 45% !important;
 }
 
+.hex-board {
+    --hex-height: calc(var(--cell-size) * 1.1547005);
+    display: block;
+    width: max-content;
+    background: transparent;
+    box-shadow: none;
+}
+
+.hex-board tbody:not([hidden]) {
+    display: block;
+    padding-inline-end: calc(var(--cell-size) / 2);
+}
+
+.hex-board tr {
+    display: flex;
+}
+
+.hex-board tr:nth-child(even) {
+    transform: translateX(calc(var(--cell-size) / 2));
+}
+
+.hex-board tr + tr {
+    margin-top: calc(var(--hex-height) * -0.25);
+}
+
+.hex-board td {
+    display: block;
+    height: var(--hex-height);
+    pointer-events: none;
+}
+
+.hex-board .minesweeper-cell {
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    color: var(--text);
+    font-weight: 700;
+}
+
+.hex-board .minesweeper-cell:focus-visible,
 .triangle-board .minesweeper-cell:focus-visible {
     outline-offset: -5px;
 }

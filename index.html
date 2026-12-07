@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Сапёр</title>
-    <link rel="stylesheet" href="style.css?v=octagon-edges">
+    <link rel="stylesheet" href="style.css?v=hex-3d">
 </head>
 
 <body>
@@ -29,17 +29,18 @@
             <select id="board-mode">
                 <option value="square">Квадраты</option>
                 <option value="octagon">Октагоны</option>
+                <option value="hex3d">Гексагоны 3D</option>
                 <option value="triangle">Треугольники</option>
                 <option value="4d">4D</option>
                 <option value="avalanche">Обвал</option>
             </select>
         </label>
-        <section id="layer-controls" class="layer-controls" aria-label="Срез четырёхмерного поля" hidden>
+        <section id="layer-controls" class="layer-controls" aria-label="Слои игрового поля" hidden>
             <div class="board-mode">
                 <label>Слой Z <select id="layer-z"></select></label>
-                <label>Слой W <select id="layer-w"></select></label>
+                <label id="layer-w-control">Слой W <select id="layer-w"></select></label>
             </div>
-            <p>Числа учитывают соседей по X, Y, Z и W.</p>
+            <p id="layer-help"></p>
             <p id="slice-progress" aria-live="polite"></p>
         </section>
         <section id="avalanche" aria-label="Обвал" hidden>
@@ -59,7 +60,7 @@
             <table id="board"></table>
         </section>
     </div>
-    <script src="script.js?v=octagon-grid"></script>
+    <script src="script.js?v=hex-3d"></script>
     <script src="avalanche.js"></script>
 </body>
 </html>
