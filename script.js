@@ -10,6 +10,13 @@ const squareOffsets = [
     [0, -1],            [0, 1],
     [1, -1],  [1, 0],   [1, 1],
 ];
+// Между двумя рядами октагонов находится ряд квадратов.
+const octagonOffsets = [
+    [-2, 0], [2, 0], [0, -1], [0, 1],
+    [-1, -1], [-1, 0], [1, -1], [1, 0],
+];
+const insetSquareOffsets = [[-1, 0], [-1, 1], [1, 0], [1, 1]];
+
 // Треугольники считаются соседями, если у них есть общая вершина.
 const triangleUpOffsets = [
     [-1, -1], [-1, 0], [-1, 1],
@@ -43,9 +50,14 @@ function createSlice(size, z, w) {
     const body = document.createElement('tbody');
     body.hidden = true;
 
-    for (let row = 0; row < size; row++) {
+    const octagonal = boardMode.value === 'octagon';
+    const rows = octagonal ? size * 2 - 1 : size;
+    for (let row = 0; row < rows; row++) {
         const tr = body.insertRow();
-        for (let col = 0; col < size; col++) {
+        const isInsetRow = octagonal && row % 2 === 1;
+        if (isInsetRow) tr.classList.add('inset-row');
+        const cols = isInsetRow ? size - 1 : size;
+        for (let col = 0; col < cols; col++) {
             const btn = document.createElement('button');
             btn.classList.add('minesweeper-cell');
             btn.dataset.row = row;
@@ -97,7 +109,9 @@ function getNeighbors(cell) {
     const z = Number(cell.dataset.z);
     const w = Number(cell.dataset.w);
     let offsets = squareOffsets;
-    if (boardMode.value === 'triangle') {
+    if (boardMode.value === 'octagon') {
+        offsets = row % 2 === 0 ? octagonOffsets : insetSquareOffsets;
+    } else if (boardMode.value === 'triangle') {
         offsets = (row + col) % 2 === 0 ? triangleUpOffsets : triangleDownOffsets;
     } else if (boardMode.value === '4d') {
         offsets = fourDimensionalOffsets;
@@ -208,7 +222,7 @@ function revealCell(firstCell) {
         btn.classList.add('is-revealed');
         if (!btn.dataset.number) {
             pending.push(...getNeighbors(btn));
-        } else if (boardMode.value === 'triangle' || boardMode.value === '4d') {
+        } else if (['triangle', 'octagon', '4d'].includes(boardMode.value)) {
             btn.textContent = btn.dataset.number;
         } else {
             const img = document.createElement('img');

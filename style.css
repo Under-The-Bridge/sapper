@@ -323,16 +323,58 @@ td {
 }
 
 .octagon-board {
+    --inset-size: calc(var(--cell-size) * 0.585786);
+    display: block;
+    width: max-content;
     background: transparent;
     box-shadow: none;
 }
 
+.octagon-board tbody {
+    display: block;
+}
+
+.octagon-board tr {
+    display: flex;
+}
+
+.octagon-board td {
+    position: relative;
+    display: block;
+    pointer-events: none;
+}
+
 .octagon-board .minesweeper-cell {
+    pointer-events: auto;
     clip-path: polygon(
-        29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%,
-        70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%
+        29.29% 0, 70.71% 0, 100% 29.29%, 100% 70.71%,
+        70.71% 100%, 29.29% 100%, 0 70.71%, 0 29.29%
     );
-    transform: scale(0.96);
+    transform: scale(0.94);
+    color: var(--text);
+    font-weight: 700;
+}
+
+.octagon-board .inset-row {
+    position: relative;
+    z-index: 1;
+    height: 0;
+    padding-left: calc(var(--cell-size) / 2);
+    pointer-events: none;
+}
+
+.octagon-board .inset-row td {
+    height: 0;
+}
+
+.octagon-board .inset-row button {
+    position: absolute;
+    top: calc(var(--inset-size) / -2);
+    left: calc((var(--cell-size) - var(--inset-size)) / 2);
+    width: var(--inset-size);
+    height: var(--inset-size);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    font-size: calc(var(--inset-size) * 0.65);
 }
 
 .octagon-board .minesweeper-cell:focus-visible,
