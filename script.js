@@ -10,7 +10,7 @@ const squareOffsets = [
     [0, -1],            [0, 1],
     [1, -1],  [1, 0],   [1, 1],
 ];
-// Между двумя рядами октагонов находится ряд квадратов.
+// В этой мозаике соседи имеют общее ребро. Нечётные ряды содержат квадраты.
 const octagonOffsets = [
     [-2, 0], [2, 0], [0, -1], [0, 1],
     [-1, -1], [-1, 0], [1, -1], [1, 0],
@@ -52,6 +52,7 @@ function createSlice(size, z, w) {
 
     const octagonal = boardMode.value === 'octagon';
     const rows = octagonal ? size * 2 - 1 : size;
+    if (octagonal) body.style.setProperty('--board-tracks', size * 2);
     for (let row = 0; row < rows; row++) {
         const tr = body.insertRow();
         const isInsetRow = octagonal && row % 2 === 1;
@@ -64,7 +65,12 @@ function createSlice(size, z, w) {
             btn.dataset.col = col;
             btn.dataset.z = z;
             btn.dataset.w = w;
-            tr.insertCell().appendChild(btn);
+            const tile = tr.insertCell();
+            if (octagonal) {
+                tile.style.gridRow = `${row + 1} / span 2`;
+                tile.style.gridColumn = `${col * 2 + (isInsetRow ? 2 : 1)} / span 2`;
+            }
+            tile.appendChild(btn);
         }
     }
     return body;

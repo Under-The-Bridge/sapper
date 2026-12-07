@@ -323,6 +323,7 @@ td {
 }
 
 .octagon-board {
+    /* Диагональ квадрата равна удвоенному срезу угла октагона. */
     --inset-size: calc(var(--cell-size) * 0.585786);
     display: block;
     width: max-content;
@@ -331,53 +332,55 @@ td {
 }
 
 .octagon-board tbody {
-    display: block;
+    display: grid;
+    grid-template-columns: repeat(var(--board-tracks), calc(var(--cell-size) / 2));
+    grid-template-rows: repeat(var(--board-tracks), calc(var(--cell-size) / 2));
 }
 
 .octagon-board tr {
-    display: flex;
+    display: contents;
 }
 
 .octagon-board td {
-    position: relative;
-    display: block;
+    display: grid;
+    place-items: center;
     pointer-events: none;
 }
 
 .octagon-board .minesweeper-cell {
+    display: grid;
+    place-items: center;
     pointer-events: auto;
     clip-path: polygon(
         29.29% 0, 70.71% 0, 100% 29.29%, 100% 70.71%,
         70.71% 100%, 29.29% 100%, 0 70.71%, 0 29.29%
     );
-    transform: scale(0.94);
+    transform: scale(0.96);
+    box-shadow: none;
     color: var(--text);
     font-weight: 700;
 }
 
-.octagon-board .inset-row {
-    position: relative;
-    z-index: 1;
-    height: 0;
-    padding-left: calc(var(--cell-size) / 2);
-    pointer-events: none;
-}
-
-.octagon-board .inset-row td {
-    height: 0;
+.octagon-board .minesweeper-cell.is-revealed {
+    background-color: color-mix(in srgb, var(--cell-revealed), var(--bg) 40%);
 }
 
 .octagon-board .inset-row button {
-    position: absolute;
-    top: calc(var(--inset-size) / -2);
-    left: calc((var(--cell-size) - var(--inset-size)) / 2);
     width: var(--inset-size);
     height: var(--inset-size);
     clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
     font-size: calc(var(--inset-size) * 0.65);
 }
 
-.octagon-board .minesweeper-cell:focus-visible,
+.octagon-board .minesweeper-cell:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 calc(var(--cell-size) / 5) var(--light-edge);
+}
+
+.octagon-board .inset-row button.is-flag {
+    background-size: 45% !important;
+}
+
 .triangle-board .minesweeper-cell:focus-visible {
     outline-offset: -5px;
 }
