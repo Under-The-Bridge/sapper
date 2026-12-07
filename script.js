@@ -10,11 +10,6 @@ const squareOffsets = [
     [0, -1],            [0, 1],
     [1, -1],  [1, 0],   [1, 1],
 ];
-const hexOffsets = [
-    [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]],
-    [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]],
-];
-
 // Треугольники считаются соседями, если у них есть общая вершина.
 const triangleUpOffsets = [
     [-1, -1], [-1, 0], [-1, 1],
@@ -64,7 +59,7 @@ function createSlice(size, z, w) {
 }
 
 function createBoard(size, depth) {
-    table_miner.classList.toggle('hex-board', boardMode.value === 'hex');
+    table_miner.classList.toggle('octagon-board', boardMode.value === 'octagon');
     table_miner.classList.toggle('triangle-board', boardMode.value === 'triangle');
     table_miner.classList.toggle('four-dimensional-board', boardMode.value === '4d');
     layerControls.hidden = boardMode.value !== '4d';
@@ -102,9 +97,7 @@ function getNeighbors(cell) {
     const z = Number(cell.dataset.z);
     const w = Number(cell.dataset.w);
     let offsets = squareOffsets;
-    if (boardMode.value === 'hex') {
-        offsets = hexOffsets[row % 2];
-    } else if (boardMode.value === 'triangle') {
+    if (boardMode.value === 'triangle') {
         offsets = (row + col) % 2 === 0 ? triangleUpOffsets : triangleDownOffsets;
     } else if (boardMode.value === '4d') {
         offsets = fourDimensionalOffsets;

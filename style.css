@@ -322,7 +322,24 @@ td {
     min-width: var(--cell-size);
 }
 
-.hex-board,
+.octagon-board {
+    background: transparent;
+    box-shadow: none;
+}
+
+.octagon-board .minesweeper-cell {
+    clip-path: polygon(
+        29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%,
+        70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%
+    );
+    transform: scale(0.96);
+}
+
+.octagon-board .minesweeper-cell:focus-visible,
+.triangle-board .minesweeper-cell:focus-visible {
+    outline-offset: -5px;
+}
+
 .triangle-board {
     display: block;
     width: max-content;
@@ -330,51 +347,17 @@ td {
     box-shadow: none;
 }
 
-.hex-board {
-    /* Для правильного шестиугольника высота равна ширине × 2/√3. */
-    --hex-height: calc(var(--cell-size) * 1.1547);
-}
-
-.hex-board tbody,
 .triangle-board tbody {
     display: block;
 }
 
-.hex-board tbody {
-    padding-right: calc(var(--cell-size) / 2);
-}
-
-.hex-board tr,
 .triangle-board tr {
     display: flex;
 }
 
-.hex-board tr:nth-child(even) {
-    transform: translateX(calc(var(--cell-size) / 2));
-}
-
-.hex-board tr + tr {
-    margin-top: calc(var(--hex-height) * -0.25);
-}
-
-.hex-board td,
 .triangle-board td {
     display: block;
     pointer-events: none;
-}
-
-.hex-board td {
-    height: var(--hex-height);
-}
-
-.hex-board .minesweeper-cell {
-    pointer-events: auto;
-    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-}
-
-.hex-board .minesweeper-cell:focus-visible,
-.triangle-board .minesweeper-cell:focus-visible {
-    outline-offset: -5px;
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
