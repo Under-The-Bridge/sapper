@@ -323,7 +323,7 @@ td {
 }
 
 .board-viewport:has(.octagon-board) {
-    max-height: max(45dvh, calc(100dvh - 110px));
+    max-height: max(45dvh, calc(100dvh - 132px));
     background: var(--dark-edge);
     padding: 3px;
 }
@@ -371,11 +371,10 @@ td {
     place-items: center;
     pointer-events: auto;
     clip-path: polygon(
-        29.29% 0, 70.71% 0, 100% 29.29%, 100% 70.71%,
-        70.71% 100%, 29.29% 100%, 0 70.71%, 0 29.29%
+        29.2893% 0, 70.7107% 0, 100% 29.2893%, 100% 70.7107%,
+        70.7107% 100%, 29.2893% 100%, 0 70.7107%, 0 29.2893%
     );
-    transform: scale(0.92);
-    box-shadow: none;
+    box-shadow: inset 0 0 0 1px var(--dark-edge);
     background-color: var(--octagon-covered);
     color: var(--text);
     font-weight: 700;
