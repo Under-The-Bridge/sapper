@@ -322,13 +322,32 @@ td {
     min-width: var(--cell-size);
 }
 
+.board-viewport:has(.octagon-board) {
+    max-height: max(45dvh, calc(100dvh - 110px));
+    background: var(--dark-edge);
+    padding: 3px;
+}
+
 .octagon-board {
+    --octagon-covered: #515967;
+    --octagon-hover: #627085;
+    --inset-covered: #8a5c36;
+    --inset-hover: #a56d40;
+    --tile-open: #282d35;
     /* Диагональ квадрата равна удвоенному срезу угла октагона. */
     --inset-size: calc(var(--cell-size) * 0.585786);
     display: block;
     width: max-content;
     background: transparent;
     box-shadow: none;
+}
+
+.light-theme .octagon-board {
+    --octagon-covered: #a7b5c9;
+    --octagon-hover: #bdcbe0;
+    --inset-covered: #c99251;
+    --inset-hover: #dfab69;
+    --tile-open: #e4e9ef;
 }
 
 .octagon-board tbody {
@@ -355,17 +374,24 @@ td {
         29.29% 0, 70.71% 0, 100% 29.29%, 100% 70.71%,
         70.71% 100%, 29.29% 100%, 0 70.71%, 0 29.29%
     );
-    transform: scale(0.96);
+    transform: scale(0.92);
     box-shadow: none;
+    background-color: var(--octagon-covered);
     color: var(--text);
     font-weight: 700;
 }
 
+.octagon-board .minesweeper-cell:hover:not(.is-revealed) {
+    background-color: var(--octagon-hover);
+}
+
 .octagon-board .minesweeper-cell.is-revealed {
-    background-color: color-mix(in srgb, var(--cell-revealed), var(--bg) 40%);
+    background-color: var(--tile-open);
 }
 
 .octagon-board .inset-row button {
+    --octagon-covered: var(--inset-covered);
+    --octagon-hover: var(--inset-hover);
     width: var(--inset-size);
     height: var(--inset-size);
     clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
