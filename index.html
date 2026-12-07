@@ -31,6 +31,7 @@
                 <option value="hex">Гексагоны</option>
                 <option value="triangle">Треугольники</option>
                 <option value="4d">4D</option>
+                <option value="avalanche">Обвал</option>
             </select>
         </label>
         <section id="layer-controls" class="layer-controls" aria-label="Срез четырёхмерного поля" hidden>
@@ -41,10 +42,24 @@
             <p>Числа учитывают соседей по X, Y, Z и W.</p>
             <p id="slice-progress" aria-live="polite"></p>
         </section>
+        <section id="avalanche" aria-label="Обвал" hidden>
+            <p id="avalanche-status" aria-live="polite"></p>
+            <div id="avalanche-grid"></div>
+            <div class="avalanche-controls">
+                <button data-move="left" aria-label="Влево">←</button>
+                <button data-move="rotate" aria-label="Повернуть">↻</button>
+                <button data-move="right" aria-label="Вправо">→</button>
+                <button data-move="drop">Сбросить</button>
+                <button data-move="flag" aria-pressed="false">Сапёрный щуп</button>
+                <button data-move="restart">Заново</button>
+            </div>
+            <p class="avalanche-help">Открывай блоки, чтобы увидеть число соседних мин. ПКМ или щуп обезвреживает мину. После каждого хода фигура опускается.</p>
+        </section>
         <section class="board-viewport" aria-label="Игровое поле">
             <table id="board"></table>
         </section>
     </div>
     <script src="script.js"></script>
+    <script src="avalanche.js"></script>
 </body>
 </html>
